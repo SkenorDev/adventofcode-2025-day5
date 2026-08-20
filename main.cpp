@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <cctype>
+#include <algorithm>
 
 int main() {
     std::string userInput;
@@ -22,6 +23,7 @@ int main() {
     std::ostringstream contents;
     contents << file.rdbuf();
     userInput = contents.str();
+    userInput.erase(std::remove(userInput.begin(), userInput.end(), '\r'), userInput.end());
 
     long long total = 0;
     const char *ptr = userInput.c_str();
@@ -48,28 +50,32 @@ int main() {
     grid.push_back(first);
     grid.push_back(second);
     }
-while (*ptr != '\0') {
-    if (*ptr == '\n') {
-         ptr++;
-        if (*ptr == '\n' || *ptr == '\0') {
-             break;
+
+bool changed = true;
+while(changed){
+changed = false;
+for(int i=0;i<grid.size();i+=2){
+    for(int f=i+2;f<grid.size();f+=2){
+        if(grid[i] != 0 && grid[f] != 0 && grid[i] <= grid[f+1] && grid[f] <= grid[i+1]){
+            if(grid[f] < grid[i]){
+                grid[i] = grid[f];
+            }
+            if(grid[f+1] > grid[i+1]){
+                grid[i+1] = grid[f+1];
+            }
+            grid[f]=0;
+            grid[f+1]=0;
+            changed = true;
+        }
     }
 }
-long long input = 0;
-while (*ptr != '\n' && *ptr != '\0') {
-input*=10;
-input+= *ptr-'0';
-ptr++;
 }
 for(int i=0;i<grid.size();i+=2){
-if(input>=grid[i]&&input<=grid[i+1]){
-    total++;
-    i=grid.size();
-}
-}
+    if(grid[i] != 0 || grid[i+1] != 0){
+        total += grid[i+1] - grid[i] + 1;
+    }
 }
 
     printf("%lld", total);
     return 0;
 }
-
